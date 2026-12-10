@@ -49,9 +49,10 @@ spec: html; urlPrefix: https://html.spec.whatwg.org/multipage/
     type: dfn; text: transient activation duration; url: transient-activation-duration
     type: dfn; text: last activation timestamp; url: last-activation-timestamp
     type: dfn; for: browsing context; text: is popup; url: document-sequences.html#is-popup
-    type: dfn; for: browsing context; text: opener browsing context; url: document-sequences.html#opener-browsing-context
     type: dfn; text: window open steps; url: nav-history-apis.html#window-open-steps
     type: dfn; text: check if a window feature is set; url: nav-history-apis.html#window-feature-is-set
+spec: fullscreen; urlPrefix: https://fullscreen.spec.whatwg.org/
+    type: dfn; text: fullscreen is supported; url: fullscreen-is-supported
 spec: ecmascript; urlPrefix: https://tc39.es/ecma262/
     type: dfn; text: internal slot; url: sec-object-internal-methods-and-internal-slots
 </pre>
@@ -436,9 +437,9 @@ A [=top-level browsing context=] has an associated <dfn export>display state</df
 ## Always-on-top popup window ## {#concept-always-on-top-popup-window}
 <!-- ====================================================================== -->
 
-A [=top-level browsing context=] has an associated <dfn for="browsing context" export>is-always-on-top-popup</dfn> boolean, initially false.
+A [=top-level traversable=] has an associated <dfn for="top-level traversable" export>is-always-on-top-popup</dfn> boolean, initially false.
 
-While a [=top-level browsing context=]'s [=browsing context/is-always-on-top-popup=] is true, the user agent requests that the operating system window manager keep the window pinned above other non-always-on-top windows, independently of its [=browsing context/opener browsing context=]'s lifecycle.
+While a [=top-level traversable=]'s [=top-level traversable/is-always-on-top-popup=] is true, the user agent requests that the operating system window manager keep the window pinned above other non-always-on-top windows, independently of its opener's lifecycle.
 
 Note: Whether the operating system window manager honors the request (for example, on platforms or window managers that do not support always-on-top windows), the relative z-ordering between multiple concurrent always-on-top windows, and their interaction with fullscreen windows and virtual desktops are left to the user agent and the underlying operating system window manager. Where a user agent can determine synchronously that always-on-top windows are unsupported, it can return false in [=check if an always-on-top popup window is requested=].
 
@@ -698,11 +699,11 @@ The <dfn method for=Window>setResizable(|resizable|)</dfn> method steps are:
 
 The <dfn attribute for=Window>alwaysOnTopPopup</dfn> getter steps are:
 
-1. Let |browsingContext| be [=this=]'s [=Window/browsing context=].
+1. Let |navigable| be [=this=]'s [=Window/navigable=].
 
-1. If |browsingContext| is null or |browsingContext| is not a [=top-level browsing context=], then return false.
+1. If |navigable| is null or |navigable| is not a [=top-level traversable=], then return false.
 
-1. Return |browsingContext|'s [=browsing context/is-always-on-top-popup=].
+1. Return |navigable|'s [=top-level traversable/is-always-on-top-popup=].
 
 </div>
 
@@ -717,6 +718,13 @@ The following {{Window}} attributes and method definitions are updated to return
 * {{Window/moveTo()}} steps must interpret `x` and `y` arguments to be specified relative to the [=/multi-screen origin=].
 * {{Window/open()}} steps must interpret `"left"` and `"top"` feature values to be specified relative to the [=/multi-screen origin=].
 
+The following {{Window}} method definitions in [[CSSOM-VIEW-1]] are additionally updated for always-on-top popup windows:
+
+* {{Window/moveTo()}} and {{Window/moveBy()}} steps must return without moving the window if [=this=]'s [=Window/navigable=] is a [=top-level traversable=] whose [=top-level traversable/is-always-on-top-popup=] is true.
+* {{Window/resizeTo()}} and {{Window/resizeBy()}} steps, when [=this=]'s [=Window/navigable=] is a [=top-level traversable=] whose [=top-level traversable/is-always-on-top-popup=] is true, must throw a {{"NotAllowedError"}} {{DOMException}} if [=this=]'s [=relevant global object=] does not have [=/transient activation=], and otherwise [=/consume user activation=] given [=this=]'s [=relevant global object=] before resizing.
+
+Issue: Upstream the always-on-top popup restrictions on {{Window/moveTo()}}, {{Window/moveBy()}}, {{Window/resizeTo()}}, and {{Window/resizeBy()}} into [[CSSOM-VIEW-1]] once this specification reaches consensus.
+
 
 <!-- ====================================================================== -->
 ### {{Window/open()|Window.open()}} method definition changes ### {#api-window-open-method-definition-changes}
@@ -729,7 +737,7 @@ The {{Window/open()|Window.open()}} method steps, and the steps of methods invok
 1. Set [=/this=].{{Window/[[targetScreenFullscreen]]}} to negative infinity immediately after following the steps to [=/consume user activation=].
 
 In [[HTML]]'s [=window open steps=], when `windowType` is either `"new and unrestricted"` or `"new with no opener"`, after setting `targetNavigable`'s [=navigable/active browsing context=]'s [=browsing context/is popup=], run the following step:
-1. Set `targetNavigable`'s [=navigable/active browsing context=]'s [=browsing context/is-always-on-top-popup=] to the result of [=check if an always-on-top popup window is requested|checking if an always-on-top popup window is requested=], given `targetNavigable`'s [=navigable/active browsing context=], `sourceDocument`, and `tokenizedFeatures`.
+1. If `targetNavigable` is a [=top-level traversable=], then set `targetNavigable`'s [=top-level traversable/is-always-on-top-popup=] to the result of [=check if an always-on-top popup window is requested|checking if an always-on-top popup window is requested=], given `targetNavigable`'s [=navigable/active browsing context=], `sourceDocument`, and `tokenizedFeatures`.
 
 <div algorithm>
 
@@ -747,7 +755,7 @@ To <dfn>check if an always-on-top popup window is requested</dfn>, given |target
 
 1. If |permissionState| is not "{{PermissionState/granted}}", then return false.
 
-1. Optionally, return false based on implementation-defined limits (for example, per-origin concurrency limits on active always-on-top windows, mutual exclusivity with Picture-in-Picture windows, or platform and window manager limitations).
+1. Optionally, return false based on implementation-defined limits or overrides (for example, per-origin concurrency limits on active always-on-top windows, mutual exclusivity with Picture-in-Picture windows, user or user-agent overrides that open a tab instead of a standalone popup, or platform and window manager limitations).
 
 1. Return true.
 
@@ -940,6 +948,10 @@ The {{Element/requestFullscreen|Element.requestFullscreen()}} method steps are u
 1. Take `options`["{{FullscreenOptions/screen}}"] into account when moving and resizing  `pendingDoc`’s [=/top-level browsing context=]’s [=navigable/active document=]’s viewport. The viewport may be moved to the specified [=/screen=] as part of this modified method step.
 1. Set the [=/this=].{{Window/[[targetScreenFullscreen]]}} internal slot to the [=/current high resolution time=] if `options`["{{FullscreenOptions/screen}}"] specifies a recognized {{ScreenDetailed}} object with a value of true for {{Screen/isExtended}}.
 
+Additionally, in [[Fullscreen]], [=fullscreen is supported=] returns false for a [=/document=] |document| if |document|'s [=node navigable=] is non-null and |document|'s [=node navigable=]'s [=navigable/top-level traversable=]'s [=top-level traversable/is-always-on-top-popup=] is true (so {{Element/requestFullscreen()}} rejects with a {{TypeError}} and {{Document/fullscreenEnabled}} returns false inside always-on-top popups and their descendant frames).
+
+Issue: Upstream the always-on-top popup restriction into [[Fullscreen]]'s [=fullscreen is supported=] definition once this specification reaches consensus.
+
 <!-- ====================================================================== -->
 ## CSS Extensions ## {#css-extensions}
 <!-- ====================================================================== -->
@@ -1021,7 +1033,7 @@ Issue: Define behavior of cached objects and method steps when the permission is
 
 This specification defines a [=/policy-controlled feature=] identified by the string <dfn for=PermissionPolicy enum-value>"window-management"</dfn>, that controls whether {{Screen/isExtended}}, {{Window/getScreenDetails}}, and dependent functionality may be used. The [=policy-controlled feature/default allowlist=] for this feature is `'self'`. See [[permissions-policy]] and its list of [Experimental Features](https://github.com/w3c/webappsec-permissions-policy/blob/main/features.md#experimental-features).
 
-Note: A [=/document=]’s permissions policy determines whether any content in that document is allowed to obtain a meaningful value from {{Screen/isExtended}}, access {{ScreenDetails}}, or place content on specific screens. If disabled, {{Screen/isExtended}} will return false, promises returned by {{Window/getScreenDetails}} will be rejected, and requests to place content on specific screens will be clamped to the [=/current screen=].
+Note: A [=/document=]’s permissions policy determines whether any content in that document is allowed to obtain a meaningful value from {{Screen/isExtended}}, access {{ScreenDetails}}, place content on specific screens, or open always-on-top popup windows. If disabled, {{Screen/isExtended}} will return false, promises returned by {{Window/getScreenDetails}} will be rejected, requests to place content on specific screens will be clamped to the [=/current screen=], and `alwaysOnTop` requests in {{Window/open()}} will fall back to regular popups.
 
 Issue: Move {{PermissionPolicy/window-management}} to [Proposed](https://github.com/w3c/webappsec-permissions-policy/blob/main/features.md#proposed-features) or [Standardized](https://github.com/w3c/webappsec-permissions-policy/blob/main/features.md#proposed-features) feature lists when appropriate.
 

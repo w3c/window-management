@@ -783,7 +783,7 @@ When the [=/current screen=] of a {{Window}} |window| changes from one [=/screen
 
 1. Let |screenDetails| be |window|'s {{Window/[[screenDetails]]}}.
 1. If |screenDetails| is `undefined`, then return.
-1. [=/queue a global task=] on the [=/relevant global object=] of |window| using the [=/window placement task source=] to [=/fire an event=] named <dfn event for=ScreenDetails>`currentscreenchange`</dfn> at |screenDetails|.
+1. [=/Queue a global task=] on the [=/relevant global object=] of |window| using the [=/window placement task source=] to [=/fire an event=] named <dfn event for=ScreenDetails>`currentscreenchange`</dfn> at |screenDetails|.
 
 <!-- ====================================================================== -->
 ## The {{ScreenDetailed}} interface ## {#api-screendetailed-interface}

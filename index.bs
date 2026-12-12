@@ -723,7 +723,7 @@ The following {{Window}} method definitions in [[CSSOM-VIEW-1]] are additionally
 * {{Window/moveTo()}} and {{Window/moveBy()}} steps must return without moving the window if [=this=]'s [=Window/navigable=] is a [=top-level traversable=] whose [=top-level traversable/is-always-on-top-popup=] is true.
 * {{Window/resizeTo()}} and {{Window/resizeBy()}} steps, when [=this=]'s [=Window/navigable=] is a [=top-level traversable=] whose [=top-level traversable/is-always-on-top-popup=] is true, must throw a {{"NotAllowedError"}} {{DOMException}} if [=this=]'s [=relevant global object=] does not have [=/transient activation=], and otherwise [=/consume user activation=] given [=this=]'s [=relevant global object=] before resizing.
 
-Issue: Upstream the always-on-top popup restrictions on {{Window/moveTo()}}, {{Window/moveBy()}}, {{Window/resizeTo()}}, and {{Window/resizeBy()}} into [[CSSOM-VIEW-1]] once this specification reaches consensus.
+Issue: Upstream the always-on-top popup restrictions on {{Window/moveTo()}}, {{Window/moveBy()}}, {{Window/resizeTo()}}, and {{Window/resizeBy()}} into [[CSSOM-VIEW-1]] once this specification reaches consensus. (See [w3c/csswg-drafts#15001](https://github.com/w3c/csswg-drafts/issues/15001).)
 
 
 <!-- ====================================================================== -->
@@ -760,6 +760,8 @@ To <dfn>check if an always-on-top popup window is requested</dfn>, given |target
 1. Return true.
 
 </div>
+
+Issue: Upstream the always-on-top popup `top-level traversable` flag, {{Window/open()}} hook, and {{Window/alwaysOnTopPopup}} attribute into [[HTML]] once this specification reaches consensus. (See [whatwg/html#13423](https://github.com/whatwg/html/issues/13423).)
 
 <!-- ====================================================================== -->
 ## {{ScreenDetails}} interface ## {#api-screendetails-interface}
@@ -954,7 +956,7 @@ The {{Element/requestFullscreen|Element.requestFullscreen()}} method steps are u
 
 Additionally, in [[Fullscreen]], [=fullscreen is supported=] returns false for a [=/document=] |document| if |document|'s [=node navigable=] is non-null and |document|'s [=node navigable=]'s [=navigable/top-level traversable=]'s [=top-level traversable/is-always-on-top-popup=] is true (so {{Element/requestFullscreen()}} rejects with a {{TypeError}} and {{Document/fullscreenEnabled}} returns false inside always-on-top popups and their descendant frames).
 
-Issue: Upstream the always-on-top popup restriction into [[Fullscreen]]'s [=fullscreen is supported=] definition once this specification reaches consensus.
+Issue: Upstream the always-on-top popup restriction into [[Fullscreen]]'s [=fullscreen is supported=] definition once this specification reaches consensus. (See [whatwg/fullscreen#266](https://github.com/whatwg/fullscreen/issues/266).)
 
 <!-- ====================================================================== -->
 ## CSS Extensions ## {#css-extensions}

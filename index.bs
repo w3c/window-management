@@ -808,7 +808,7 @@ The <dfn attribute for=ScreenDetails>screens</dfn> getter steps are:
 
     1. [=list/Append=] |a| to |screens|.
 
-1. Return the result of [=list/sorting=] |screens| in ascending order with the [=/screen ordering=] algorithm.
+1. Return the result of [=list/sorting=] |screens| in ascending order with an algorithm that takes two {{ScreenDetailed}} objects and returns the result of applying the [=/screen ordering=] algorithm to the [=/screens=] they represent.
 
 </div>
 

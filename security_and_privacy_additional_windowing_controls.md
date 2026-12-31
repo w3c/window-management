@@ -54,6 +54,7 @@ Display state of the window (minimized/maximized/fullscreen/normal).
 
 The JavaScript window management APIs (`minimize()`, `maximize()`, `restore()`, `setResizable()`) are only available to installed web applications in top-level browsing contexts.
 For the CSS media features (`display-state` and `resizable`), values are not propagated to child frames: in child frames, `display-state` evaluates to `normal` and `resizable` evaluates to `true`.
+Both the window management API methods and CSS media features can still be accessed from same-origin child browsing contexts via `window.top` (e.g. `window.top.minimize()` and `window.top.matchMedia()`).
 
 > 14.  How do the features in this specification work in the context of a browser’s Private Browsing or Incognito mode?
 

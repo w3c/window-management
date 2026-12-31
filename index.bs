@@ -171,9 +171,14 @@ try {
   const screenDetails = await window.getScreenDetails();
   processScreenDetails(screenDetails);
 
-  // Process updated screen details when the set of screens change.
+  // Refresh the list when the set of screens changes.
   screenDetails.onscreenschange = () => {
     processScreenDetails(screenDetails);
+  };
+
+  // Update the selection when the window moves to another screen.
+  screenDetails.oncurrentscreenchange = () => {
+    selectCurrentInScreenList(screenDetails.currentScreen);
   };
 } catch (err) {
   console.error(err);
@@ -217,8 +222,8 @@ Another common multi-screen use case is to place a window on a specific screen. 
 ```js
 function openCenteredWindow(url, screenDetailed, w, h) {
   // Compute coordinates centering the window on the target screen.
-  const l = screenDetailed.left + Math.round(screenDetailed.width - w) / 2;
-  const t = screenDetailed.top + Math.round(screenDetailed.height - h) / 2;
+  const l = screenDetailed.left + Math.round((screenDetailed.width - w) / 2);
+  const t = screenDetailed.top + Math.round((screenDetailed.height - h) / 2);
 
   // Open the window with the requested dimensions.
   return window.open(url, '_blank', 'left=' + l + ',top=' + t + ',width=' + w + ',height=' + h);

@@ -306,7 +306,7 @@ JS APIs usage would be gated by:
 *   Secure origins with the [Window Management permission](https://w3c.github.io/window-management/)
 *   Consuming a user gesture for `window.minimize()/maximize()/restore()` APIs:
     *   To make `restore()` work with minimized windows (which can’t get a user gesture) we will extend the capability delegation API (i.e. `postMessage()` consumes activation in one window and transfers it to another window permitting it to `restore()`, even cross-origin)
-*   `window.minimize()/maximize()/restore()` are limited to installed application windows (e.g. Chrome’s “Install app” or “Create shortcut…” with “Open as window” checked).
+*   `window.minimize()/maximize()/restore()/setResizable()` are limited to installed application windows (e.g. Chrome’s “Install \<app>…” or “Install page as app…”).
 
 Here are the most prevalent concerns raised by this API. Malicious sites may wish to:
 

@@ -761,7 +761,7 @@ To <dfn>check if an always-on-top popup window is requested</dfn>, given |target
 
 </div>
 
-Issue: Upstream the always-on-top popup `top-level traversable` flag, {{Window/open()}} hook, and {{Window/alwaysOnTopPopup}} attribute into [[HTML]] once this specification reaches consensus. (See [whatwg/html#13423](https://github.com/whatwg/html/issues/13423).)
+Issue: Upstream the always-on-top popup [=top-level traversable/is-always-on-top-popup=] flag, {{Window/open()}} hook, and {{Window/alwaysOnTopPopup}} attribute into [[HTML]] once this specification reaches consensus. (See [whatwg/html#13423](https://github.com/whatwg/html/issues/13423).)
 
 <!-- ====================================================================== -->
 ## {{ScreenDetails}} interface ## {#api-screendetails-interface}

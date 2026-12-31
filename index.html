@@ -8,7 +8,7 @@
   <meta content="Bikeshed version b7db7e507, updated Mon Dec 21 19:47:47 2026 -0800" name="generator">
   <link href="https://www.w3.org/TR/window-management/" rel="canonical">
   <link href="logo.svg" rel="icon">
-  <meta content="0c57e136bb34b37f8b28bf0aff90ae88e4daf957" name="revision">
+  <meta content="868f373ee145bfd9e7afd0e08135e0eb7b798618" name="revision">
   <meta content="dark light" name="color-scheme">
   <link href="https://www.w3.org/StyleSheets/TR/2021/dark.css" media="(prefers-color-scheme: dark)" rel="stylesheet" type="text/css">
 <style>
@@ -998,9 +998,14 @@ if (window.screen.isExtended) {
   const screenDetails = await window.getScreenDetails();
   processScreenDetails(screenDetails);
 
-  // Process updated screen details when the set of screens change.
+  // Refresh the list when the set of screens changes.
   screenDetails.onscreenschange = () => {
     processScreenDetails(screenDetails);
+  };
+
+  // Update the selection when the window moves to another screen.
+  screenDetails.oncurrentscreenchange = () => {
+    selectCurrentInScreenList(screenDetails.currentScreen);
   };
 } catch (err) {
   console.error(err);
@@ -1032,8 +1037,8 @@ slideshowElement.requestFullscreen({ screen: screenDetailed });
    <p>Another common multi-screen use case is to place a window on a specific screen. This can be accomplished by using coordinates provided in the <code class="idl"><a data-link-type="idl" href="#screendetailed" id="ref-for-screendetailed①">ScreenDetailed</a></code> interface with existing <code class="idl"><a data-link-type="idl" href="https://html.spec.whatwg.org/multipage/nav-history-apis.html#dom-open" id="ref-for-dom-open">open()</a></code> and <code class="idl"><a data-link-type="idl" href="https://drafts.csswg.org/cssom-view-1/#dom-window-moveto" id="ref-for-dom-window-moveto">moveTo()</a></code> methods.</p>
 <pre class="highlight language-js" data-language="javascript">function openCenteredWindow(url, screenDetailed, w, h) {
   // Compute coordinates centering the window on the target screen.
-  const l = screenDetailed.left + Math.round(screenDetailed.width - w) / 2;
-  const t = screenDetailed.top + Math.round(screenDetailed.height - h) / 2;
+  const l = screenDetailed.left + Math.round((screenDetailed.width - w) / 2);
+  const t = screenDetailed.top + Math.round((screenDetailed.height - h) / 2);
 
   // Open the window with the requested dimensions.
   return window.open(url, '_blank', 'left=' + l + ',top=' + t + ',width=' + w + ',height=' + h);

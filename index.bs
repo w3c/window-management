@@ -75,7 +75,7 @@ This specification incrementally extends the {{Window}}, {{Screen}}, and {{Fulls
 ## Motivating Use Cases ## {#motivations}
 <!-- ====================================================================== -->
 
-The aim of this specification is enable better experiences for web application users with multiple screens. Here are some use cases that inform the design:
+The aim of this specification is to enable better experiences for web application users with multiple screens. Here are some use cases that inform the design:
 
 * Slideshow app presents on a projector, shows speaker notes on a laptop screen.
 * Financial app opens a dashboard of windows across multiple monitors.
